@@ -4,13 +4,32 @@
 **Instructor:** Arun Seetharam  
 **Goal:** Optimize your computational environment for a faster, cleaner 2026.
 
------
+---
 
+## Table of Contents
 
-## 1\. Zero-Friction Access
+1. [Zero-Friction Access](#1-zero-friction-access)
+2. [Shell Aliases & Dotfiles](#2-shell-aliases--dotfiles)
+3. [VS Code Remote SSH](#3-vs-code-remote-ssh)
+4. [Conda Environment Management](#4-conda-environment-management)
+5. [Containers & Overlays](#5-containers--overlays)
+6. [Custom Bin Directory](#6-custom-bin-directory)
+7. [Organizing Projects](#7-organizing-projects)
+8. [File Transfers](#8-file-transfers)
+9. [Storage Strategy](#9-storage-strategy)
+10. [Journaling & Notes](#10-journaling--notes)
+11. [Reporting with RMarkdown](#11-reporting-with-rmarkdown)
+12. [Version Control (Git)](#12-version-control-git)
+13. [Resource Efficiency](#13-resource-efficiency)
+14. [Job Arrays](#14-job-arrays)
+15. [Getting Help](#15-getting-help)
+16. [Writing Effective Support Tickets](#16-writing-effective-support-tickets)
+
+---
+
+## 1. Zero-Friction Access
 
 ### A. SSH Keys
-
 **Goal:** Enable password-less login to run automated scripts and transfer files seamlessly.
 
 **Step 1: Generate a Key Pair**
@@ -44,8 +63,6 @@ You should now be able to log in without typing a password:
 ssh boilerid@bell.rcac.purdue.edu
 ```
 
-
-
 ### B. SSH Configuration
 
 **Goal:** Simplify login commands (e.g., type `ssh bell` instead of `ssh user@bell.rcac.purdue.edu`).
@@ -60,7 +77,7 @@ Copy the block below. Be sure to replace `boilerid` with your specific username.
 # --- GLOBAL RCAC DEFAULTS ---
 # Applies to all RCAC clusters automatically
 Host *.rcac.purdue.edu
-    User boilerid               # <--- REPLACE THIS with your username
+    User boilerid                # <--- REPLACE THIS with your username
     IdentityFile ~/.ssh/id_ed25519
     Port 22
     ForwardAgent yes
@@ -96,8 +113,8 @@ ssh bell
 ssh negishi
 ssh anvil
 rsync -av ~/localfolder/ bell:/depot/project/remote_folder/
-scp bell:/depot/project/remote_file.txt ~/localfolder/
 ```
+
 -----
 
 ## 2\. Shell Aliases & Dotfiles
@@ -106,7 +123,7 @@ scp bell:/depot/project/remote_file.txt ~/localfolder/
 
 ### A. The Setup
 
-Instead of cluttering your main `.bashrc` file, we will create a separate file for your shortcuts.
+Instead of cluttering your main `.bashrc` file, create a separate file for shortcuts.
 
 1. **Create the file:**
 
@@ -115,6 +132,7 @@ Instead of cluttering your main `.bashrc` file, we will create a separate file f
     ```
 
 2. **Paste the content below** (Customize the `APPTAINER_CACHEDIR` path\!).
+
 3. **Activate it:**
     Open your `.bashrc` (`nano ~/.bashrc`) and ensure this block exists (it usually does by default):
 
@@ -171,11 +189,12 @@ alias ql='sinfo -o "%20P %5D %14F %8z %10m %10d %11l %N"'
 alias interact='sinteractive -A <YOUR_ALLOCATION> -t 04:00:00 -N 1 -n 16'
 ```
 
-### C. Dotfiles Management (Bonus)
+### C. Dotfiles Management
 
-Once you have your aliases and config perfect, don't lose them\!
+Version control your configuration to keep clusters and local machines in sync.
 
 1. Create a **private** GitHub repository named `dotfiles`.
+
 2. Move your config files there and symlink them back.
 
     ```bash
@@ -185,9 +204,7 @@ Once you have your aliases and config perfect, don't lose them\!
     ln -s ~/dotfiles/.bash_aliases ~/.bash_aliases
     ```
 
-3. Now you can version control your setup. All clusters and local machines can pull from this repo to stay in sync.
-
-----
+-----
 
 ## 3\. VS Code Remote SSH
 
@@ -210,11 +227,10 @@ Once connected, install these in the "SSH: bell" section of your extensions pane
 **Editing Tips**
 
 * **Integrated Terminal:** Press `` Ctrl + ` `` to open a terminal. It opens automatically in your current remote folder.
-* **Consistency:** If your config uses a specific node (e.g., `bell-fe02`), try to stick to it. Connecting to different nodes launches multiple VS Code server instances, which can waste resources.
-* **Drag & Drop:** You can drag files from your local computer into the VS Code file explorer to upload them instantly.
+* **Consistency:** If your config uses a specific node (e.g., `bell-fe02`), stick to it. Connecting to different nodes launches multiple VS Code server instances, which wastes resources.
+* **Drag & Drop:** Drag files from your local computer into the VS Code file explorer to upload them instantly.
 
-📄 **[View Detailed Guide (PDF)](/assets/vscode-remote-ssh.pdf)** *Includes advanced configurations for running Jupyter Kernels and R paths on the cluster.*
-
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/vscode-remote-ssh.pdf)** *Includes configurations for Jupyter Kernels and R paths.*
 
 -----
 
@@ -226,7 +242,9 @@ Once connected, install these in the "SSH: bell" section of your extensions pane
 Conda environments are large. Configure them to store data in your Depot space, not your Home directory (which has strict limits).
 
 1. Create the directory: `mkdir -p /depot/your_lab/user/conda_envs`
+
 2. Edit your config: `nano ~/.condarc`
+
 3. Add this text:
 
     ```yaml
@@ -239,7 +257,7 @@ Conda environments are large. Configure them to store data in your Depot space, 
     ```
 
 **Quick Commands (Use `mamba` for speed)**
-The RCAC conda module includes `mamba`, which is much faster than standard conda.
+The RCAC conda module includes `mamba`, which is faster than standard conda.
 
 | Action | Command |
 | :--- | :--- |
@@ -251,7 +269,7 @@ The RCAC conda module includes `mamba`, which is much faster than standard conda
 | **Remove** | `conda env remove -n my_env` |
 
 **Reproducibility: The "Time Capsule"**
-Before you finish a project, save a snapshot of your environment. This guarantees you (or a reviewer) can run the exact same code 3 years from now.
+Before you finish a project, save a snapshot of your environment. This guarantees reproducibility.
 
 1. **Export (Save):**
 
@@ -269,7 +287,7 @@ Before you finish a project, save a snapshot of your environment. This guarantee
     mamba env create -f environment.yml
     ```
 
-📄 **[View Detailed Guide (PDF)](/assets/RCAC_conda-package-management.pdf)** *Includes visual workflows for creating vs. using environments and version pinning examples.*
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC_conda-package-management.pdf)** *Includes visual workflows for creating vs. using environments and version pinning examples.*
 
 -----
 
@@ -310,8 +328,7 @@ apptainer overlay create --size 5120 my_overlay.img
 apptainer exec --overlay my_overlay.img maker.sif maker ...
 ```
 
-📄 **[View Detailed Guide (PDF)](https://www.google.com/search?q=RCAC_apptainers-for-software-management.pdf)** *Includes recipes for building your own containers and advanced bind-mount usage.*
-
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC_apptainers-for-software-management.pdf)** *Includes recipes for building your own containers and advanced bind-mount usage.*
 
 -----
 
@@ -334,7 +351,7 @@ apptainer exec --overlay my_overlay.img maker.sif maker ...
 **Recommended Wrapper Scripts**
 *Save these files in `~/bin`, then run `chmod +x ~/bin/*` to make them executable.*
 
-#### **A. The "Sam to Sorted Bam" Converter (`sam2bam`)**
+#### A. The "Sam to Sorted Bam" Converter (`sam2bam`)
 
 Converts SAM to BAM, sorts it, and indexes it in one go.
 
@@ -362,7 +379,7 @@ samtools index "$BASE.sorted.bam"
 echo "Done."
 ```
 
-#### **B. The BWA-MEM Wrapper (`run_bwa`)**
+#### B. The BWA-MEM Wrapper (`run_bwa`)
 
 Runs BWA from a container without needing to load modules or remember the container path.
 
@@ -388,7 +405,7 @@ echo "Running BWA MEM with $THREADS threads..."
 apptainer exec $CONTAINER bwa mem -t $THREADS "$REF" "$R1" "$R2" > "$OUTPUT"
 ```
 
-#### **C. Fast BAM Sort (`bsort`)**
+#### C. Fast BAM Sort (`bsort`)
 
 Quickly sort a BAM file using available threads.
 
@@ -408,7 +425,7 @@ samtools sort -@ $THREADS -o "$BASE.sorted.bam" "$1"
 samtools index "$BASE.sorted.bam"
 ```
 
-#### **D. Read Counter (`fqcount`)**
+#### D. Read Counter (`fqcount`)
 
 Quickly checks read counts in gzipped files (useful for verifying transfers).
 
@@ -419,13 +436,13 @@ Quickly checks read counts in gzipped files (useful for verifying transfers).
 zcat "$1" | echo "$1: $(( $(wc -l) / 4 )) reads"
 ```
 
-📂 **[Check out a full collection of such scripts]** *[https://github.com/ISUgenomics/common_scripts](https://github.com/ISUgenomics/common_scripts)*
+📂 **[Full Collection of Scripts](https://github.com/ISUgenomics/common_scripts)**
 
 -----
 
 ## 7\. Organizing Projects
 
-**Goal:** Structure your data and code so that "Future You" (and your collaborators) can understand and reproduce your work.
+**Goal:** Structure your data and code so that collaborators (and "Future You") can understand and reproduce your work.
 
 **The "Standard" Directory Tree**
 Adopt this structure for every new experiment to keep things consistent.
@@ -464,11 +481,11 @@ git add *.sh
 git commit -m "Added alignment script"
 
 # 3. Push to cloud (optional but recommended)
-git remote add origin https://github.com/user/project.git
+git remote add origin [https://github.com/user/project.git](https://github.com/user/project.git)
 git push -u origin main
 ```
 
-📄 **[View Detailed Guide (PDF)](/assets/RCAC_project-organization-tips.pdf)** *Includes a step-by-step workflow for starting a new project.*
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC_project-organization-tips.pdf)** *Includes a step-by-step workflow for starting a new project.*
 
 -----
 
@@ -517,8 +534,7 @@ For terabytes of sequencing data, do not use the command line. Use Globus for re
 3. **Panel 2:** Select your personal endpoint (laptop) or collaborator's endpoint.
 4. Drag and drop. You can close your browser; Globus will email you when it's done.
 
-📄 **[View Detailed Guide (PDF)](/assets/RCAC_data-transfer-tips.pdf)** *Includes detailed setup for Globus Connect Personal.*
-
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC_data-transfer-tips.pdf)** *Includes detailed setup for Globus Connect Personal.*
 
 -----
 
@@ -538,8 +554,8 @@ For terabytes of sequencing data, do not use the command line. Use Globus for re
 **Quota Survival Commands**
 
 * **Check Status:** Run `myquota` to see your usage across all filesystems.
-  * *Watch out:* You have limits on both **Size** (GB/TB) and **Files** [number of inodes].
-* **Find Space Hogs:** If you hit your limit, use this command to find which directories are taking up space:
+  * *Watch out:* You have limits on both **Size** (GB/TB) and **Files** (inodes).
+* **Find Space Hogs:** If you hit your limit, use these commands to find which directories are taking up space:
 
     ```bash
     # Check Home
@@ -555,9 +571,6 @@ Scratch is **not** for storage. Files are purged if not accessed for a set perio
 1. **Compress:** `tar -czf results.tar.gz results/`
 2. **Archive:** Move tarballs to Data Depot.
 3. **Delete:** `rm -rf results/` from scratch.
-
-
-Here are the concise, copy-paste-ready sections for your `README.md`.
 
 -----
 
@@ -610,10 +623,11 @@ output:
 ---
 ```
 
-📄 **[View RMarkdown Cheatsheet (PDF)](/assets/rmarkdown-2.0.pdf)** *Official reference for syntax, chunk options, and formatting.*
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/rmarkdown-2.0.pdf)** *Official reference for syntax, chunk options, and formatting.*
 
+-----
 
-## 13\. Version Control (Git)
+## 12\. Version Control (Git)
 
 **Goal:** Save your work history so you can undo mistakes and collaborate without emailing zip files.
 
@@ -670,11 +684,11 @@ git config --global user.email "your.email@purdue.edu"
     data/
     ```
 
-📄 **[View Git Guide (PDF)](https://www.google.com/search?q=RCAC-github-projects.pdf)** *Includes branching workflows and a list of Git "Don'ts".*
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC-github-projects.pdf)** *Includes branching workflows and a list of Git "Don'ts".*
 
-----
+-----
 
-## 14\. Resource Efficiency
+## 13\. Resource Efficiency
 
 **Goal:** Stop guessing how much RAM you need. Requesting 100GB and using 2GB kills your priority and wastes cluster space.
 
@@ -700,9 +714,9 @@ sinteractive -A <account> -t 01:00:00 --mem=8G
 # Run your commands manually. If they work, put them in a script.
 ```
 
-----
+-----
 
-## 15\. Job Arrays
+## 14\. Job Arrays
 
 **Goal:** Process 100 samples in parallel using ONE script. Never write a `for` loop to submit jobs.
 
@@ -734,19 +748,45 @@ apptainer exec tool.sif my_tool -i "$SAMPLE.fq" -o "$SAMPLE.bam"
 * `sbatch --array=1-100%20 script.sh`: Submit 100, but only run 20 at a time (be nice to the queue).
 * `scancel <jobid>_<taskid>`: Cancel just one specific task in the array.
 
-📄 **[View Slurm Quick Reference (PDF)](/assets/RCAC-slurm-quick-reference.pdf)** *Includes detailed syntax for GPU jobs and parameter sweeps.*
+📄 **[View Quick Reference (PDF)](https://www.google.com/search?q=/assets/RCAC-slurm-quick-reference.pdf)** *Includes detailed syntax for GPU jobs and parameter sweeps.*
 
 -----
 
-### 16. Getting Help
+## 15\. Getting Help
 
 **Goal:** Unblock yourself quickly by choosing the right channel.
 
 * **Peer Support (Discord):** Best for "How do I run X?" or "Why does this plot look weird?"
-  * [Join RCAC Genomics Discord](https://discord.gg/RmtKZmaQW9)
+  * [Join RCAC Genomics Discord](https://www.google.com/search?q=https://discord.gg/RmtKZmaQW9)
 * **Tutorials (Knowledge Base):** Step-by-step guides for common bioinformatics tasks.
-  * [Visit RCAC Bioinformatics Docs](https://rcac-bioinformatics.github.io/)
+  * [Visit RCAC Bioinformatics Docs](https://www.google.com/search?q=https://rcac-bioinformatics.github.io/)
 * **Announcements:** Subscribe to the **Bioinformatics Mailing List** to catch upcoming workshops and events.
 * **System Issues:** Best for "The node crashed" or "I can't log in."
   * Email: [rcac-help@purdue.edu](mailto:rcac-help@purdue.edu)
 
+-----
+
+## 16\. Writing Effective Support Tickets
+
+**Goal:** Get your problem fixed in one email, not ten.
+
+**The "Good Ticket" Template**
+When emailing `rcac-help@purdue.edu`, include these four things to skip the "back-and-forth" phase:
+
+1. **The Cluster:** (e.g., Bell, Anvil, Negishi)
+2. **The Job ID:** (e.g., `12345678`) – Support staff can look up exactly why it failed.
+3. **The Error:** Paste the *exact* error message or attach the `.err` log file. Don't just say "it failed."
+4. **The Path:** Where is the script/data located? (e.g., `/scratch/bell/user/project/run.sh`)
+
+**Example Email:**
+
+> **Subject:** Job 12345678 failed on Bell - "Segmentation Fault"
+>
+> Hi,
+> My job **12345678** on **Bell** failed immediately after starting.
+> **Path:** `/scratch/bell/aseethar/project_x/submit.sh`
+> **Error:** The log file shows `Segmentation fault (core dumped)` when loading the `samtools` module.
+>
+> I have attached the slurm output file. Can you help?
+
+```
